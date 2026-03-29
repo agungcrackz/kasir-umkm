@@ -1,0 +1,180 @@
+KASIR UMKM — Struktur Project (Multi-Tenant SaaS)
+Diperbarui:
+===========================================
+
+point-of-sell/
+├── .env                          # Env root (DB_HOST, DB_USER, DB_PASS, DB_NAME, JWT_SECRET, PORT)
+├── buat_user.js                  # Script bantu buat user manual
+├── package.json
+│
+├── backend/
+│   ├── package.json
+│   ├── README.md
+│   ├── logs/
+│   │   └── access.log            # Log request HTTP (morgan)
+│   └── src/
+│       ├── server.js             # Entry point Express, serve frontend dist
+│       ├── config/
+│       │   ├── db.jksi MySQL (pool promise)
+│       │   ├── migrate.js        # Migrasi DB → multi-tenant (jalankan sekali)
+│       │   ringan):
+   Buka: http://192.168.0.106:5173
+
+4. Via ngrok (akses internet):
+   - Build frontend: cd frontend && npm run build
+   - Jalankan backend: cd backend && npm run dev
+   - Jalankan ngrok: ngrok http 3000
+   - Update frontend/.env: VITE_API_URL=https://xxx.ngrok-free.app/api
+   - Build ulang frontend
+   - Buka URL ngrok di browser/HP
+
+Login super admin:
+   Username : superadmin
+   Password : superadmin123
+   (Klik "Login sebagai Super Admin" di halaman login)
+===================
+CARA MENJALANKAN
+=======================================================
+
+1. Setup database:
+   node backend/src/config/migrate.js
+   node backend/src/config/seed.js
+   node backend/src/config/add_columns.js
+   node backend/src/config/add_wa_columns.js
+   node backend/src/config/add_units.js
+   node backend/src/config/add_indexes.js
+
+2. Development (lokal):
+   Terminal 1: cd backend && npm run dev
+   Terminal 2: cd frontend && npm run dev
+   Buka: http://localhost:5173
+
+3. Akses LAN (HP 1 ja Tambah pelanggan
+  DELETE /api/bon/pelanggan/:id       Hapus pelanggan
+  GET    /api/bon/hutang              Daftar hutang (filter status)
+  POST   /api/bon/hutang/:id/bayar    Bayar hutang (cicilan/lunas)
+  GET    /api/bon/hutang/:id/riwayat  Riwayat pembayaran
+
+NOTIFIKASI WA (verifyToken + admin)
+  GET    /api/notif                   Pengaturan notif toko
+  PUT    /api/notif                   Simpan token & nomor WA
+  POST   /api/notif/test              Test kirim WA
+
+====================================fo        Edit nama & slogan toko
+  PATCH  /api/tenants/:id/toggle      Aktif/nonaktif toko
+  DELETE /api/tenants/:id             Hapus toko + semua data
+
+MODAL USAHA (verifyToken + admin)
+  GET    /api/modal                   Daftar modal + ringkasan laba
+  POST   /api/modal                   Tambah modal (otomatis update stok)
+  DELETE /api/modal/:id               Hapus catatan modal
+
+ANTI-BON / HUTANG (verifyToken)
+  GET    /api/bon/pelanggan           Daftar pelanggan
+  POST   /api/bon/pelanggan          
+  POST   /api/transaksi/checkout      Proses bayar (tunai/piutang)
+  GET    /api/transaksi/laporan       Laporan harian
+  GET    /api/transaksi/laporan-minggu
+  GET    /api/transaksi/laporan-bulan
+  GET    /api/transaksi/riwayat       Riwayat (admin=semua, kasir=milik sendiri)
+  GET    /api/transaksi/struk/:inv    Detail struk
+
+TENANTS (verifyToken + super_admin)
+  GET    /api/tenants                 Semua toko
+  POST   /api/tenants                 Buat toko baru + admin pertama
+  PATCH  /api/tenants/:id/inpassword    Ganti password (semua)
+
+PRODUCTS (verifyToken)
+  GET    /api/products                Semua produk + satuan
+  POST   /api/products/tambah         Tambah produk (admin)
+  PUT    /api/products/:id/stock      Update stok + catat modal (admin)
+  DELETE /api/products/:id            Hapus produk (admin)
+  GET    /api/products/:id/units      Daftar satuan produk
+  POST   /api/products/:id/units      Tambah satuan (admin)
+  DELETE /api/products/:id/units/:uid Hapus satuan (admin)
+
+TRANSAKSI (verifyToken)              harga_jual, jumlah, tanggal, keterangan, created_at
+
+* = foreign key
+
+=======================================================
+API ENDPOINTS
+=======================================================
+
+AUTH (public + loginLimiter)
+  POST   /api/auth/login              Login (slug toko / super_admin)
+  GET    /api/auth/users              Daftar user toko (admin)
+  POST   /api/auth/users              Tambah user (admin)
+  DELETE /api/auth/users/:id          Hapus user (admin)
+  PUT    /api/auth/change-iutang), pelanggan_id*,
+                       created_at
+
+transaction_details  → id, transaction_id*, product_id*, qty, price
+
+pelanggan            → id, tenant_id*, nama, telepon, created_at
+
+hutang               → id, tenant_id*, pelanggan_id*, transaction_id*,
+                       total_hutang, sisa_hutang,
+                       status(belum_lunas|lunas), created_at
+
+pembayaran_hutang    → id, hutang_id*, jumlah, catatan, created_at
+
+modal_usaha          → id, tenant_id*, nama_barang, harga_beli,
+         _id*, username, password,
+                       name, role(super_admin|admin|kasir), created_at
+
+products             → id, tenant_id*, name, sell_price, stock, created_at
+
+product_units        → id, product_id*, tenant_id*, nama_satuan,
+                       isi, harga, is_default
+                       (multi-satuan: Pcs, Dus, Lusin, dll)
+
+transactions         → id, tenant_id*, cashier_id*, invoice_number,
+                       total_amount, pay_amount, change_amount,
+                       metode_bayar(tunai|pa.jsx        # Panel modal usaha & laba
+│       ├── App.css               # (tidak dipakai aktif)
+│       └── index.css             # Semua styling + responsive + print
+│
+=======================================================
+DATABASE SCHEMA (MySQL)
+=======================================================
+
+tenants              → id, name, slug, owner_name, slogan,
+                       is_active, wa_token, wa_notif_number,
+                       stok_min_notif, created_at
+
+users                → id, tenantleh backend)
+│   └── src/
+│       ├── main.jsx              # Entry point React
+│       ├── Root.jsx              # Router: Login → App / SuperAdminPanel
+│       ├── Login.jsx             # Halaman login (kode toko + WA daftar)
+│       ├── App.jsx               # Dashboard kasir utama
+│       ├── AdminPanel.jsx        # Modal: kelola user, ganti password, notif WA
+│       ├── SuperAdminPanel.jsx   # Panel super admin (kelola semua toko)
+│       ├── AntiBon.jsx           # Panel hutang pelanggan
+│       ├── ModalUsahodal usaha (harga beli, laba)
+│       │   ├── hutangRoutes.js   # Anti-Bon: pelanggan & hutang
+│       │   └── notifRoutes.js    # Pengaturan notif WA (Fonnte)
+│       └── services/
+│           └── waNotif.js        # Kirim WA via Fonnte API
+│
+├── frontend/
+│   ├── .env                      # VITE_API_URL (URL backend/ngrok)
+│   ├── index.html                # Title: Kasir UMKM
+│   ├── vite.config.js            # host: 0.0.0.0 (akses LAN)
+│   ├── package.json
+│   ├── dist/                     # Hasil build (di-serve o # JWT verifyToken + requireRole
+│       │   ├── logger.js         # Morgan logger (console + file)
+│       │   └── rateLimiter.js    # Rate limit (200/15min, login 10x)
+│       ├── routes/
+│       │   ├── authRoutes.js     # Login, kelola user per toko, ganti password
+│       │   ├── productRoutes.js  # CRUD produk + satuan (multi-satuan)
+│       │   ├── transactionRoutes.js # Checkout, laporan, riwayat, struk
+│       │   ├── tenantRoutes.js   # CRUD toko (super_admin only)
+│       │   ├── modalRoutes.js    # M├── seed.js           # Buat akun super_admin pertama
+│       │   ├── add_columns.js    # Tambah kolom metode_bayar & pelanggan_id
+│       │   ├── add_wa_columns.js # Tambah kolom notif WA ke tenants
+│       │   ├── add_units.js      # Buat tabel product_units (multi-satuan)
+│       │   └── add_indexes.js    # Tambah index DB untuk performa
+│       ├── middleware/
+│       │   ├── auth.js

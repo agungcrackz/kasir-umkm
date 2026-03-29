@@ -1,0 +1,43 @@
+Untuk publish aplikasi ini (Node.js + MySQL), rekomendasinya begini bos:
+
+Pilihan Deploy
+Pilihan 1 — VPS (Paling Recommended)
+
+Sewa VPS murah seperti:
+
+Hostinger VPS — mulai Rp 50rb/bulan
+DigitalOcean — $6/bulan
+Contabo — €4/bulan
+Stack di VPS: Ubuntu + MySQL + PM2 (process manager) + Nginx (reverse proxy)
+
+Langkah kasarnya:
+
+# Di VPS
+sudo apt install nodejs mysql-server nginx
+npm install -g pm2
+
+# Clone/upload project
+cd backend && npm install
+pm2 start src/server.js --name kasir-pos
+
+# Build frontend
+cd frontend && npm run build
+# Hasil build di frontend/dist → sudah di-serve oleh backend
+Pilihan 2 — Railway (Paling Mudah, Gratis Trial)
+
+railway.app — deploy Node.js + MySQL langsung dari GitHub, gratis $5 credit.
+
+Push project ke GitHub
+Buat project baru di Railway
+Add service: Node.js (backend) + MySQL
+Set environment variables (DB_HOST, DB_USER, dll)
+Deploy otomatis
+Pilihan 3 — Render.com (Gratis tapi lambat)
+
+Gratis tapi server tidur setelah 15 menit tidak ada request.
+
+Yang perlu disiapkan sebelum deploy
+Update .env — ganti DB credentials ke database production
+Build frontend — npm run build di folder frontend
+Domain (opsional) — beli domain .com sekitar Rp 150rb/tahun di Niagahoster/Namecheap
+Rekomendasi saya: mulai dengan Railway dulu bos karena paling mudah dan gratis untuk testing. Kalau sudah ramai pelanggan, pindah ke VPS Hostinger yang lebih stabil dan murah.
