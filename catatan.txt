@@ -41,3 +41,4 @@ Update .env — ganti DB credentials ke database production
 Build frontend — npm run build di folder frontend
 Domain (opsional) — beli domain .com sekitar Rp 150rb/tahun di Niagahoster/Namecheap
 Rekomendasi saya: mulai dengan Railway dulu bos karena paling mudah dan gratis untuk testing. Kalau sudah ramai pelanggan, pindah ke VPS Hostinger yang lebih stabil dan murah.
+

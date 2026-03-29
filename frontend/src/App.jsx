@@ -9,7 +9,7 @@ import ModalUsaha from './ModalUsaha.jsx';
 import AntiBon from './AntiBon.jsx';
 
 // URL backend — bisa diubah di file frontend/.env (VITE_API_URL)
-const API_URL = import.meta.env.VITE_API_URL || "https://sergio-priceless-renda.ngrok-free.dev/point-of-sell/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 // ── Helper: cetak struk — bangun HTML bersih dari data, bukan dari DOM ──
 const printStruk = (data, tenantName = '', tenantSlogan = '') => {
@@ -137,9 +137,11 @@ const formatRibuan = (val) => {
 const parseRibuan = (val) => val.toString().replace(/\./g, '');
 
 // ── Axios interceptor: otomatis sisipkan token di setiap request
+// Header ngrok-skip-browser-warning diperlukan agar ngrok free tidak blokir request
 axios.interceptors.request.use((config) => {
   const token = localStorage.getItem('pos_token');
   if (token) config.headers['Authorization'] = `Bearer ${token}`;
+  config.headers['ngrok-skip-browser-warning'] = 'true';
   return config;
 });
 

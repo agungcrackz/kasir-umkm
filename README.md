@@ -101,33 +101,6 @@ http://192.168.x.x:5173
 
 Ganti IP sesuai IP PC kamu (cek dengan `hostname -I`).
 
----
-
-## 🌐 Akses via Internet (ngrok)
-
-Cukup **1 tunnel** ngrok karena frontend di-serve oleh backend:
-
-```bash
-# 1. Build frontend
-cd frontend && npm run build
-
-# 2. Jalankan backend
-cd backend && npm run dev
-
-# 3. Jalankan ngrok
-ngrok http 3000
-```
-
-Update `frontend/.env` dengan URL ngrok:
-
-```env
-VITE_API_URL=https://xxx.ngrok-free.app/api
-```
-
-Lalu build ulang frontend dan buka URL ngrok di HP.
-
----
-
 ## 🔐 Login
 
 ### Super Admin
